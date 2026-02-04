@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  postedHours    AdorationHour[]
+  sentMessages   Message[]       @relation("SentMessages")
+}
+
+model AdorationHour {
+  id           String    @id @default(cuid())
+  date         DateTime
+  startTime    String
+  endTime      String
+  churchName   String
+  churchAddress String
+  chapelCode   String
+  notes        String?
+  status       String    @default("available") // available, taken, completed
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  posterId     String
+  poster       User      @relation(fields: [posterId], references: [id])
+
+  taker        HourTaker?
+  messages     Message[]
+}
+
+model HourTaker {
+  id              String        @id @default(cuid())
+  name            String
+  email           String
+  phone           String?
+  acceptedAt      DateTime      @default(now())
+
+  adorationHourId String        @unique
+  adorationHour   AdorationHour @relation(fields: [adorationHourId], references: [id])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String
+  isFromPoster Boolean @default(true)
+  createdAt DateTime @default(now())
+
+  adorationHourId String
+  adorationHour   AdorationHour @relation(fields: [adorationHourId], references: [id])
+
+  senderId  String?
+  sender    User?    @relation("SentMessages", fields: [senderId], references: [id])
+}
